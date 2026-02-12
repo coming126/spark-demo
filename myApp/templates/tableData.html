@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>数据表格页面</title>
+  <link rel="shortcut icon" href="/static/picture/title.png">
+  <link href="/static/css/phoenix.min.css" rel="stylesheet" id="style-default">
+  <link href="#" rel="stylesheet" id="user-style-default">
+  <style>
+    /* 全局基础样式 */
+    body {
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+      transition: opacity 0.5s ease-in-out;
+      background-color: #f5f7fa;
+      color: #2d3748;
+      line-height: 1.6;
+    }
+    body.dom-loaded {
+      opacity: 1;
+    }
+
+    /* 布局结构 */
+    .global-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航栏 */
+    .navbar-top {
+      background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+      color: #ffffff !important;
+      height: 56px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1001;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .navbar-top h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #ffffff !important;
+    }
+    .navbar-top .nav-link,
+    .navbar-top .dropdown-toggle {
+      color: rgba(255,255,255,0.9) !important;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .navbar-top .nav-link:hover,
+    .navbar-top .dropdown-toggle:hover {
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .navbar-top .dropdown-toggle::after {
+      border-top-color: rgba(255,255,255,0.9) !important;
+    }
+    .navbar-top .avatar img {
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .navbar-top .avatar img:hover {
+      border-color: rgba(255,255,255,0.4);
+      transform: scale(1.05);
+    }
+
+    /* 侧边栏 */
+    #sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 240px;
+      transform: translateX(0);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 999;
+      background: linear-gradient(180deg, #2c3e50, #34495e);
+      overflow-y: auto;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.12);
+      padding-bottom: 20px;
+    }
+    #sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    #sidebar::-webkit-scrollbar-thumb {
+      background-color: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+    #sidebar::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+    #sidebar .navbar-vertical-label {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      margin: 20px 0 8px 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    #sidebar .nav-link {
+      color: rgba(255,255,255,0.85);
+      padding: 10px 20px;
+      margin: 0 8px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: 0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+    }
+    #sidebar .nav-link:hover,
+    #sidebar .nav-link.active {
+      background-color: rgba(255,255,255,0.15);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transform: translateX(2px);
+    }
+    #sidebar .nav-link-text {
+      margin-left: 10px;
+      font-weight: 500;
+    }
+    #sidebar .dropdown-indicator-icon {
+      transition: transform 0.2s ease;
+    }
+    #sidebar .nav-link[aria-expanded="true"] .dropdown-indicator-icon {
+      transform: rotate(90deg);
+    }
+
+    /* 用户下拉菜单 */
+    .dropdown-profile {
+      background-color: #ffffff !important;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      border: none !important;
+      overflow: hidden;
+    }
+    .dropdown-profile h6 {
+      color: #2d3748 !important;
+      font-weight: 600;
+    }
+    .dropdown-profile .nav-link {
+      color: #4a5568 !important;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      margin: 0 8px;
+    }
+    .dropdown-profile .nav-link:hover {
+      background-color: #f7fafc !important;
+      color: #2c3e50 !important;
+      transform: translateX(3px);
+    }
+    .dropdown-profile .btn-phoenix-secondary {
+      color: #2d3748 !important;
+      background-color: #f7fafc !important;
+      border-color: #e2e8f0 !important;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .dropdown-profile .btn-phoenix-secondary:hover {
+      background-color: #e2e8f0 !important;
+      color: #2c3e50 !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* 右侧内容区 */
+    .right-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .content-container {
+      flex: 1;
+      overflow-y: auto;
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 20px;
+      margin-top: 56px;
+      margin-left: 240px;
+      overflow-x: hidden;
+    }
+    #sidebar.expanded ~ .right-content .content-container {
+      margin-left: 240px;
+    }
+    .content-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    .content-container::-webkit-scrollbar-thumb {
+      background-color: #cbd5e0;
+      border-radius: 4px;
+    }
+    .content-container::-webkit-scrollbar-track {
+      background-color: #f7fafc;
+    }
+
+    /* 表格卡片 */
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      border: 1px solid #f0f2f5;
+      overflow: hidden;
+      background-color: #ffffff;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+    .card:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      transform: translateY(-2px);
+    }
+    .card-body {
+      padding: 20px;
+      color: #2d3748;
+    }
+    .card-body p {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 16px;
+    }
+
+    /* 表格样式 */
+    .table {
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      color: #2d3748;
+      border: 1px solid #f0f2f5;
+    }
+    .table thead th {
+      background-color: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      font-weight: 600;
+      color: #4a5568;
+      padding: 16px;
+    }
+    .table tbody td {
+      padding: 16px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .table tbody tr {
+      transition: background-color 0.2s ease;
+    }
+    .table tbody tr:hover {
+      background-color: #f7fafc;
+    }
+    .table img {
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    #toggleSidebar {
+      display: none;
+    }
+
+    /* 搜索框 */
+    .search-box {
+      width: 100%;
+      position: relative;
+    }
+    .search-input {
+      width: 100% !important;
+      height: 40px !important;
+      padding: 0 16px 0 40px !important;
+      border: 1px solid #e5e7eb !important;
+      border-radius: 8px !important;
+      font-size: 14px !important;
+      color: #333 !important;
+      background-color: #fff !important;
+      transition: all 0.2s ease !important;
+      box-shadow: none !important;
+    }
+    .search-input::placeholder {
+      color: #9ca3af !important;
+      font-size: 14px !important;
+    }
+    .search-input:focus {
+      border-color: #4f46e5 !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1) !important;
+    }
+    .search-input:hover {
+      border-color: #d1d5db !important;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    /* 分页样式 */
+    .pagination-number {
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      padding: 6px 12px;
+      margin: 0 4px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #333;
+      transition: all 0.2s ease;
+    }
+    .pagination-number.active {
+      background: #4f46e5;
+      color: white;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 4px rgba(79, 70, 229, 0.2);
+    }
+    .pagination-number:hover:not(.active) {
+      background: #f5f5f7;
+      border-color: #d1d5db;
+    }
+    .pagination-number:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* 操作按钮 */
+    .btn-img {
+      background: none !important;
+      border: none !important;
+      padding: 0 !important;
+      cursor: pointer !important;
+      transition: transform 0.2s ease;
+    }
+    .btn-img img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .btn-img:hover {
+      transform: scale(1.1);
+    }
+
+    /* 职位详情弹窗 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #fff;
+      width: 90%;
+      max-width: 900px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #2d3748;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #4a5568;
+      transition: color 0.2s ease;
+    }
+    .modal-close:hover {
+      color: #2d3748;
+    }
+    .modal-body {
+      padding: 25px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .detail-table tr {
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .detail-table td {
+      padding: 12px 15px;
+      vertical-align: top;
+    }
+    .detail-table td:first-child {
+      width: 120px;
+      font-weight: 600;
+      color: #4a5568;
+    }
+    .detail-logo {
+      border-radius: 8px;
+      background-color: #f5f5f5;
+      padding: 4px;
+    }
+
+    /* 响应式优化 */
+    @media (max-width: 768px) {
+      .content-container {
+        padding: 16px;
+        margin-left: 0;
+      }
+      #sidebar {
+        display: none;
+      }
+      .card-body {
+        padding: 16px;
+      }
+      .table thead th,
+      .table tbody td {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main" id="top">
+    <div class="container-fluid px-0">
+      <!-- 顶部导航栏 -->
+      <nav class="navbar navbar-light navbar-top navbar-expand">
+        <div class="collapse navbar-collapse w-100">
+          <div class="flex-grow-1 d-flex align-items-center"></div>
+          <div class="d-flex align-items-center justify-content-center">
+            <h2 class="m-0">招聘数据可视化系统</h2>
+          </div>
+          <div class="flex-grow-1 d-flex justify-content-end">
+            <ul class="navbar-nav navbar-nav-icons flex-row">
+              <li class="nav-item dropdown">
+                <a class="nav-link lh-1 px-0" id="navbarDropdownUser" href="#" role="button" data-bs-toggle="dropdown">
+                  <div class="avatar avatar-l"><img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end py-0 dropdown-profile shadow border border-300" aria-labelledby="navbarDropdownUser">
+                  <div class="card bg-white position-relative border-0">
+                    <div class="card-body p-0 overflow-auto scrollbar">
+                      <div class="text-center pt-4 pb-3">
+                        <div class="avatar avatar-xl">
+                          <img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                        <h6 class="mt-2">{{ userInfo.username }}</h6>
+                      </div>
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/userData/"><span class="me-2 text-900" data-feather="user"></span>个人信息</a></li>
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/index/"><span class="me-2 text-900" data-feather="pie-chart"></span>可视化大屏</a></li>
+                      </ul>
+                    </div>
+                    <div class="card-footer p-0 border-top">
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/registry/"><span class="me-2 text-900" data-feather="user-plus"></span>添加账号</a></li>
+                      </ul>
+                      <hr>
+                      <div class="px-3"><a class="btn btn-phoenix-secondary d-flex flex-center w-100" href="/myApp/logout/"><span class="me-2" data-feather="log-out"></span>退出登录</a></div>
+                      <hr>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <!-- 侧边栏 - 固定显示 -->
+      <nav class="navbar navbar-light navbar-vertical navbar-vibrant navbar-expand-lg" id="sidebar">
+        <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
+          <div class="navbar-vertical-content scrollbar">
+            <ul class="navbar-nav flex-column" id="navbarVerticalNav">
+              <li class="nav-item"><a class="nav-link active" href="/myApp/index/">
+                  <div class="d-flex align-items-center"><span class="nav-link-icon"><span data-feather="cast"></span></span><span class="nav-link-text">主板</span></div>
+                </a>
+              </li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">数据管理</p>
+                <a class="nav-link dropdown-indicator" href="#screen" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="screen">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center">
+                      <span class="fas fa-caret-right fs-0"></span>
+                    </div>
+                    <span class="nav-link-icon">
+                      <span data-feather="layers"></span>
+                    </span>
+                    <span class="nav-link-text">数据可视化</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="screen">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/salaryChar" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">薪资分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/educationChar" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">经验学历分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/industryChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">行业分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/cityChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">城市分析</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#tables" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="tables">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="columns"></span></span><span class="nav-link-text">数据表格</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="tables">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/tableData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">工作职位数据</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#clowd" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="clowd">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="package"></span></span><span class="nav-link-text">数据词云图</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="clowd">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/wordCloud/">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">词云图</span></div>
+                    </a></li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">用户管理</p>
+                <a class="nav-link dropdown-indicator" href="#formation" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="formation">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="file-text"></span></span><span class="nav-link-text">信息管理</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="formation">
+                  <li class="nav-item"><a class="nav-link px-3" href="/myApp/userData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">个人信息</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link px-3" href="/myApp/changePassword/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">修改密码</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#love" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="love">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="settings"></span></span><span class="nav-link-text">收藏管理</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="love">
+                  <li class="nav-item"><a class="nav-link px-3" href="/myApp/collectData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">个人收藏</span></div>
+                    </a></li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">数据预测</p>
+                <a class="nav-link dropdown-indicator" href="#advise" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="advise">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="hexagon"></span></span><span class="nav-link-text">职位推荐</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="advise">
+                  <li class="nav-item"><a class="nav-link active" href="/myApp/recommendPage/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">算法推荐职位</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/popularChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">热门职位分析</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#presion" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="presion">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="git-merge"></span></span><span class="nav-link-text">薪资预测</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="presion">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/predict/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">薪资预测结果</span></div>
+                    </a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <!-- 主要内容区 -->
+      <div class="right-content">
+        <div class="content-container">
+          <div class="content pt-4">
+            <div class="pb-5">
+              <div class="row g-5">
+                <div class="col-12">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="search-box mb-4">
+                          <form class="position-relative" data-bs-toggle="search" data-bs-display="static">
+                            <i class="fas fa-search search-icon"></i>
+                            <input class="form-control form-control-sm search-input search" type="search" placeholder="搜索职位/公司/城市..." aria-label="Search">
+                          </form>
+                        </div>
+                        <div class="table-responsive mx-n1 px-1 scrollbar">
+                          <table id="jobTable" class="table fs--2 mb-0 overflow-hidden">
+                            <thead>
+                              <tr>
+                                <th class="sort border-top align-middle title" scope="col" style="min-width:100px;">类型</th>
+                                <th class="sort border-top align-middle title" scope="col" style="min-width:100px;">名称</th>
+                                <th class="sort border-top align-middle companyTitle" scope="col" style="min-width:80px;">公司名</th>
+                                <th class="sort border-top align-middle salary" scope="col" style="min-width:100px;">薪资情况</th>
+                                <th class="sort border-top align-middle education" scope="col" style="min-width:40px;">学历</th>
+                                <th class="sort border-top align-middle workExperience" scope="col" style="min-width:80px;">工作经验</th>
+                                <th class="sort border-top align-middle city" scope="col" style="min-width:50px;">城市</th>
+                                <th class="sort border-top align-middle" scope="col" style="min-width:60px;">操作</th>
+                              </tr>
+                            </thead>
+                            <tbody class="list" id="table-latest-review-body">
+                              {% for i in tableData %}
+                              <tr>
+                                <td class="type">{{ i.type }}</td>
+                                <td class="title">{{ i.title }}</td>
+                                <td class="companyTitle">{{ i.companyTitle }}</td>
+                                <td class="salary">{{ i.minSalary }}-{{ i.maxSalary }}</td>
+                                <td class="education">{{ i.education }}</td>
+                                <td class="workExperience">{{ i.workExperience }}</td>
+                                <td class="city">{{ i.city }}</td>
+                                <td class="text-end">
+                                  <button class="btn-img" onclick="openModal('{{ i.id }}')" title="查看职位详情">
+                                    <img src="/static/picture/more.png" alt="更多">
+                                  </button>
+                                </td>
+                              </tr>
+                              {% endfor %}
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="row align-items-center py-3">
+                          <div class="col d-flex fs--1">
+                            <p class="mb-0 d-block me-3 fw-semi-bold text-900" id="pageInfo">1 to 10 <span class="text-600"> Items of </span> {{ tableData|length }}</p>
+                          </div>
+                          <div class="col-auto d-flex align-items-center">
+                            <button class="btn btn-link px-1 me-1" type="button" title="Previous" id="prevPage" disabled>
+                              <svg class="svg-inline--fa fa-chevron-left fa-w-10 me-2" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-left" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512">
+                                <path fill="currentColor" d="M34.52 239.03L228.87 44.69c9.37-9.37 24.57-9.37 33.94 0l22.67 22.67c9.36 9.36 9.37 24.52.04 33.9L131.49 256l154.02 154.75c9.34 9.38 9.32 24.54-.04 33.9l-22.67 22.67c-9.37 9.37-24.57 9.37-33.94 0L34.52 272.97c-9.37-9.37-9.37-24.57 0-33.94z"></path>
+                              </svg>上一页
+                            </button>
+                            <div class="pagination-numbers" id="paginationNumbers"></div>
+                            <button class="btn btn-link px-1 ms-1" type="button" title="Next" id="nextPage">
+                              下一页<svg class="svg-inline--fa fa-chevron-right fa-w-10 ms-2" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chevron-right" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="currentColor" d="M285.476 272.971L91.132 467.314c-9.373 9.373-24.569 9.373-33.941 0l-22.667-22.667c-9.357-9.357-9.375-24.522-.04-33.901L188.505 256 34.484 101.255c-9.335-9.379-9.317-24.544.04-33.901l22.667-22.667c9.373-9.373 24.569-9.373 33.941 0L285.475 239.03c9.373 9.372 9.373 24.568.001 33.941z"></path></svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- 职位详情弹窗 -->
+  <div class="modal-overlay" id="jobModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">职位详情</h3>
+        <div class="d-flex align-items-center">
+          <button id="modalCollectBtn" class="btn-img me-3" title="收藏">
+            <img id="modalCollectIcon" src="/static/picture/collect.png" alt="收藏" style="width:28px;height:28px;">
+          </button>
+          <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- 内容自动填充 -->
+      </div>
+    </div>
+  </div>
+  <script src="/static/js/phoenix.js"></script>
+  <script src="/static/js/list.min.js"></script>
+  <script>
+    // 职位数据映射
+    const jobDataMap = {
+      {% for i in tableData %}
+      "{{ i.id }}": {
+        title: "{{ i.title }}",
+        type: "{{ i.type }}",
+        companyTitle: "{{ i.companyTitle }}",
+        imgSrc: "{{ i.imgSrc }}",
+        minSalary: "{{ i.minSalary }}",
+        maxSalary: "{{ i.maxSalary }}",
+        workExperience: "{{ i.workExperience }}",
+        education: "{{ i.education }}",
+        totalTag: "{{ i.totalTag }}",
+        companyPeople: "{{ i.companyPeople }}",
+        workTag: "{{ i.workTag }}",
+        welfare: "{{ i.welfare }}",
+        city: "{{ i.city }}",
+        isCollected: {{ i.is_collected|lower }}
+      }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    };
+
+    // 打开弹窗
+    function openModal(jobId) {
+      const job = jobDataMap[jobId];
+      if (!job) return;
+
+      window.currentJobId = jobId;
+
+      document.getElementById('modalTitle').innerText = job.title;
+      const html = `
+        <table class="detail-table">
+          <tr><td>职位类型</td><td>${job.type}</td></tr>
+          <tr><td>公司名称</td><td>${job.companyTitle}</td></tr>
+          <tr><td>公司LOGO</td><td><img src="${job.imgSrc}" class="detail-logo" style="width:80px;height:80px;object-fit:contain;"></td></tr>
+          <tr><td>薪资范围</td><td>${job.minSalary} - ${job.maxSalary}</td></tr>
+          <tr><td>工作经验</td><td>${job.workExperience}</td></tr>
+          <tr><td>学历要求</td><td>${job.education}</td></tr>
+          <tr><td>职位标签</td><td>${job.totalTag}</td></tr>
+          <tr><td>公司规模</td><td>${job.companyPeople}</td></tr>
+          <tr><td>工作内容</td><td>${job.workTag}</td></tr>
+          <tr><td>福利待遇</td><td>${job.welfare}</td></tr>
+          <tr><td>所在城市</td><td>${job.city}</td></tr>
+        </table>
+      `;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('jobModal').style.display = 'flex';
+
+      // 更新收藏图标状态
+      const icon = document.getElementById('modalCollectIcon');
+      if (job.isCollected) {
+        icon.src = "/static/picture/collected.png";
+        icon.alt = "已收藏";
+        icon.title = "取消收藏";
+      } else {
+        icon.src = "/static/picture/collect.png";
+        icon.alt = "收藏";
+        icon.title = "收藏";
+      }
+    }
+
+    // 关闭弹窗
+    function closeModal() {
+      const modalOverlay = document.getElementById('jobModal');
+      if (modalOverlay) {
+        modalOverlay.style.display = 'none';
+      }
+    }
+
+    // 收藏/取消收藏
+    async function toggleCollectFromModal() {
+      const jobId = window.currentJobId;
+      if (!jobId) {
+        console.error("未找到当前职位ID");
+        return;
+      }
+
+      const job = jobDataMap[jobId];
+      if (!job) {
+        console.error("未找到对应职位数据");
+        return;
+      }
+
+      try {
+        const res = await fetch(`/myApp/addHistory/${jobId}/`, {
+          method: 'GET',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          job.isCollected = data.is_collected;
+          const icon = document.getElementById('modalCollectIcon');
+
+          if (data.is_collected) {
+            icon.src = "/static/picture/collected.png";
+            icon.alt = "已收藏";
+            icon.title = "取消收藏";
+          } else {
+            icon.src = "/static/picture/collect.png";
+            icon.alt = "收藏";
+            icon.title = "收藏";
+          }
+        }
+      } catch (err) {
+        console.error("收藏/取消操作失败", err);
+      }
+    }
+
+    // 分页与搜索逻辑
+    document.addEventListener('DOMContentLoaded', function() {
+      const pageSize = 10;
+      let currentPage = 1;
+      let allJobData = [];
+      let filteredData = [];
+
+      // 初始化数据
+      const rawRows = document.querySelectorAll('#table-latest-review-body tr');
+      rawRows.forEach(row => {
+        allJobData.push({
+          type: row.querySelector('.type')?.textContent.trim() || '',
+          title: row.querySelector('.title')?.textContent.trim() || '',
+          companyTitle: row.querySelector('.companyTitle')?.textContent.trim() || '',
+          salary: row.querySelector('.salary')?.textContent.trim() || '',
+          education: row.querySelector('.education')?.textContent.trim() || '',
+          workExperience: row.querySelector('.workExperience')?.textContent.trim() || '',
+          city: row.querySelector('.city')?.textContent.trim() || '',
+          html: row.outerHTML
+        });
+      });
+      filteredData = [...allJobData];
+
+      const tableBody = document.getElementById('table-latest-review-body');
+      const prevBtn = document.getElementById('prevPage');
+      const nextBtn = document.getElementById('nextPage');
+      const pageInfo = document.getElementById('pageInfo');
+      const pageNumbersContainer = document.getElementById('paginationNumbers');
+      const searchInput = document.querySelector('.search-input');
+
+      // 渲染表格
+      function renderTable() {
+        const totalPages = Math.ceil(filteredData.length / pageSize);
+        currentPage = Math.max(1, Math.min(currentPage, totalPages));
+
+        const startIndex = (currentPage - 1) * pageSize;
+        const endIndex = Math.min(startIndex + pageSize, filteredData.length);
+        const currentPageData = filteredData.slice(startIndex, endIndex);
+
+        tableBody.innerHTML = '';
+        currentPageData.forEach(item => {
+          tableBody.innerHTML += item.html;
+        });
+
+        const startNum = filteredData.length === 0 ? 0 : startIndex + 1;
+        const endNum = endIndex;
+        pageInfo.textContent = `${startNum} to ${endNum} Items of ${filteredData.length}`;
+
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages || filteredData.length === 0;
+
+        renderPageNumbers();
+      }
+
+      // 渲染页码
+      function renderPageNumbers() {
+        const totalPages = Math.ceil(filteredData.length / pageSize);
+        pageNumbersContainer.innerHTML = '';
+
+        const maxShowPages = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxShowPages / 2));
+        let endPage = Math.min(totalPages, startPage + maxShowPages - 1);
+        if (endPage - startPage + 1 < maxShowPages) {
+          startPage = Math.max(1, endPage - maxShowPages + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+          const btn = document.createElement('button');
+          btn.className = `pagination-number ${i === currentPage ? 'active' : ''}`;
+          btn.textContent = i;
+          btn.addEventListener('click', () => {
+            currentPage = i;
+            renderTable();
+          });
+          pageNumbersContainer.appendChild(btn);
+        }
+      }
+
+      // 搜索处理
+      function handleSearch() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        if (!keyword) {
+          filteredData = [...allJobData];
+        } else {
+          filteredData = allJobData.filter(item =>
+            item.title.toLowerCase().includes(keyword) ||
+            item.companyTitle.toLowerCase().includes(keyword) ||
+            item.city.toLowerCase().includes(keyword) ||
+            item.salary.toLowerCase().includes(keyword) ||
+            item.education.toLowerCase().includes(keyword) ||
+            item.workExperience.toLowerCase().includes(keyword) ||
+            item.type.toLowerCase().includes(keyword)
+          );
+        }
+        currentPage = 1;
+        renderTable();
+      }
+
+      // 事件监听
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        const totalPages = Math.ceil(filteredData.length / pageSize);
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTable();
+        }
+      });
+
+      searchInput.addEventListener('input', handleSearch);
+      searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleSearch();
+      });
+
+      // 绑定收藏按钮事件
+      document.getElementById('modalCollectBtn').addEventListener('click', toggleCollectFromModal);
+
+      // 初始渲染
+      renderTable();
+
+      // 页面加载完成后显示内容
+      document.body.classList.add('dom-loaded');
+    });
+  </script>
+</body>
+</html>

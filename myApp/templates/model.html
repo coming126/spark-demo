@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>模型结果展示页面</title>
+    <link rel="shortcut icon" href="/static/picture/title.png">
+    <link href="/static/css/phoenix.min.css" rel="stylesheet" id="style-default">
+    <link href="#" rel="stylesheet" id="user-style-default">
+    <style>
+      body {
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="main" id="top">
+      <div class="container-fluid px-0">
+        <nav class="navbar navbar-light navbar-vertical navbar-vibrant navbar-expand-lg">
+          <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
+            <div class="navbar-vertical-content scrollbar">
+              <ul class="navbar-nav flex-column" id="navbarVerticalNav">
+                <li class="nav-item"><a class="nav-link active" href="/myApp/index/">
+                    <div class="d-flex align-items-center"><span class="nav-link-icon"><span data-feather="cast"></span></span><span class="nav-link-text">主板</span></div>
+                  </a></li>
+                <li class="nav-item">
+                  <p class="navbar-vertical-label">数据管理</p>
+                  <a class="nav-link dropdown-indicator" href="#screen" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="screen">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center">
+                          <span class="fas fa-caret-right fs-0"></span>
+                      </div>
+                        <span class="nav-link-icon">
+                            <span data-feather="layers"></span>
+                        </span>
+                        <span class="nav-link-text">数据可视化</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="screen">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/salaryChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">薪资分析</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/educationChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">经验学历分析</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/industryChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">行业分析</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/cityChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">城市分析</span></div>
+                      </a></li>
+                  </ul>
+                  <a class="nav-link dropdown-indicator" href="#tables" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="tables">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="columns"></span></span><span class="nav-link-text">数据表格</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="tables">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/tableData/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">工作职位数据</span></div>
+                      </a></li>
+                  </ul>
+                  <a class="nav-link dropdown-indicator" href="#clowd" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="clowd">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="package"></span></span><span class="nav-link-text">数据词云图</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="clowd">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/wordCloud/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">词云图</span></div>
+                      </a></li>
+                  </ul>
+                </li>
+                <li class="nav-item">
+                  <p class="navbar-vertical-label">用户管理</p>
+                  <a class="nav-link dropdown-indicator" href="#formation" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="formation">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="file-text"></span></span><span class="nav-link-text">信息管理</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="formation">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/userData/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">个人信息</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/changePassword/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">修改密码</span></div>
+                      </a></li>
+                  </ul>
+                  <a class="nav-link dropdown-indicator" href="#love" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="love">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="settings"></span></span><span class="nav-link-text">收藏管理</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="love">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/collectData/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">个人收藏</span></div>
+                      </a></li>
+                  </ul>
+                </li>
+                <li class="nav-item">
+                  <p class="navbar-vertical-label">数据预测</p>
+                  <a class="nav-link dropdown-indicator" href="#advise" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="advise">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="hexagon"></span></span><span class="nav-link-text">职位推荐</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="advise">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/recommendPage/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">算法推荐职位</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/popularChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">热门职位分析</span></div>
+                      </a></li>
+                  </ul>
+                  <a class="nav-link dropdown-indicator" href="#presion" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="presion">
+                    <div class="d-flex align-items-center">
+                      <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="git-merge"></span></span><span class="nav-link-text">薪资预测</span>
+                    </div>
+                  </a>
+                  <ul class="nav collapse parent" id="presion">
+                    <li class="nav-item"><a class="nav-link" href="/myApp/predict/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">薪资预测结果</span></div>
+                      </a></li>
+                    <li class="nav-item"><a class="nav-link" href="/myApp/modelChar/" data-bs-toggle="" aria-expanded="false">
+                        <div class="d-flex align-items-center"><span class="nav-link-text">模型预测结果</span></div>
+                      </a></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+        <nav class="navbar navbar-light navbar-top navbar-expand">
+          <div class="navbar-logo"><button class="btn navbar-toggler navbar-toggler-humburger-icon" type="button" data-bs-toggle="collapse" data-bs-target="#navbarVerticalCollapse" aria-controls="navbarVerticalCollapse" aria-expanded="false" aria-label="Toggle Navigation"><span class="navbar-toggle-icon"><span class="toggle-line"></span></span></button> <a class="navbar-brand me-1 me-sm-3" href="">
+              <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                  <p class="logo-text ms-2 d-none d-sm-block">招聘数据可视化系统</p>
+                </div>
+              </div>
+            </a></div>
+          <div class="collapse navbar-collapse">
+            <ul class="navbar-nav navbar-nav-icons ms-auto flex-row">
+              <li class="nav-item dropdown"><a class="nav-link lh-1 px-0 ms-5" id="navbarDropdownUser" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                  <div class="avatar avatar-l"><img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end py-0 dropdown-profile shadow border border-300" aria-labelledby="navbarDropdownUser">
+                  <div class="card bg-white position-relative border-0">
+                    <div class="card-body p-0 overflow-auto scrollbar">
+                      <div class="text-center pt-4 pb-3">
+                        <div class="avatar avatar-xl"><img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                        <h6 class="mt-2">{{ userInfo.username }}</h6>
+                      </div>
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/userData/"><span class="me-2 text-900" data-feather="user"></span>个人信息</a></li>
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/index/"><span class="me-2 text-900" data-feather="pie-chart"></span>可视化大屏</a></li>
+                      </ul>
+                    </div>
+                    <div class="card-footer p-0 border-top">
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/registry/"><span class="me-2 text-900" data-feather="user-plus"></span>添加账号</a></li>
+                      </ul>
+                      <hr>
+                      <div class="px-3"><a class="btn btn-phoenix-secondary d-flex flex-center w-100" href="/myApp/logout/"><span class="me-2" data-feather="log-out"></span>退出登录</a></div><hr>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div class="content pt-5">
+          <div class="pb-5">
+            <div class="row g-5">
+              <div class="col-12 col-xxl-6">
+                    <div class="card border border-200 shadow-none h-100">
+                      <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                          <div>
+                            <h5 class="mb-1">模型预测效果展示</h5>
+                          </div>
+                        </div>
+                        <div class="pb-0 pt-4">
+                          <div style="width: 100%;height:450px;text-align: center;" ><img src="/model/prediction_vs_actual.png" alt="" style="height: 450px;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="/static/js/phoenix.js"></script>
+</body>
+<script src="/static/js/echarts.js"></script>
+</html>

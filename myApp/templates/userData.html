@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>个人信息页面</title>
+  <link rel="shortcut icon" href="/static/picture/title.png">
+  <link href="/static/css/phoenix.min.css" rel="stylesheet" id="style-default">
+  <link href="#" rel="stylesheet" id="user-style-default">
+  <style>
+    /* 全局基础样式 */
+    body {
+      height: 100%;
+      overflow: hidden;
+      opacity: 0;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+      transition: opacity 0.5s ease-in-out;
+      background-color: #f5f7fa;
+      color: #2d3748;
+      line-height: 1.6;
+    }
+    body.dom-loaded {
+      opacity: 1;
+    }
+
+    /* 布局结构 */
+    .global-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 顶部导航栏 */
+    .navbar-top {
+      background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+      color: #ffffff !important;
+      height: 56px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1001;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .navbar-top h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #ffffff !important;
+    }
+    .navbar-top .nav-link,
+    .navbar-top .dropdown-toggle {
+      color: rgba(255,255,255,0.9) !important;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .navbar-top .nav-link:hover,
+    .navbar-top .dropdown-toggle:hover {
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .navbar-top .dropdown-toggle::after {
+      border-top-color: rgba(255,255,255,0.9) !important;
+    }
+    .navbar-top .avatar img {
+      border: 2px solid rgba(255,255,255,0.2);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .navbar-top .avatar img:hover {
+      border-color: rgba(255,255,255,0.4);
+      transform: scale(1.05);
+    }
+
+    /* 侧边栏 */
+    #sidebar {
+      position: fixed;
+      top: 56px;
+      left: 0;
+      bottom: 0;
+      width: 240px;
+      transform: translateX(0);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 999;
+      background: linear-gradient(180deg, #2c3e50, #34495e);
+      overflow-y: auto;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.12);
+      padding-bottom: 20px;
+    }
+    #sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+    #sidebar::-webkit-scrollbar-thumb {
+      background-color: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+    #sidebar::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+    #sidebar .navbar-vertical-label {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.75rem;
+      margin: 20px 0 8px 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    #sidebar .nav-link {
+      color: rgba(255,255,255,0.85);
+      padding: 10px 20px;
+      margin: 0 8px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: 0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+    }
+    #sidebar .nav-link:hover,
+    #sidebar .nav-link.active {
+      background-color: rgba(255,255,255,0.15);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      transform: translateX(2px);
+    }
+    #sidebar .nav-link-text {
+      margin-left: 10px;
+      font-weight: 500;
+    }
+    #sidebar .dropdown-indicator-icon {
+      transition: transform 0.2s ease;
+    }
+    #sidebar .nav-link[aria-expanded="true"] .dropdown-indicator-icon {
+      transform: rotate(90deg);
+    }
+
+    /* 用户下拉菜单 */
+    .dropdown-profile {
+      background-color: #ffffff !important;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      border: none !important;
+      overflow: hidden;
+    }
+    .dropdown-profile h6 {
+      color: #2d3748 !important;
+      font-weight: 600;
+    }
+    .dropdown-profile .nav-link {
+      color: #4a5568 !important;
+      transition: all 0.2s ease;
+      border-radius: 8px;
+      margin: 0 8px;
+    }
+    .dropdown-profile .nav-link:hover {
+      background-color: #f7fafc !important;
+      color: #2c3e50 !important;
+      transform: translateX(3px);
+    }
+    .dropdown-profile .btn-phoenix-secondary {
+      color: #2d3748 !important;
+      background-color: #f7fafc !important;
+      border-color: #e2e8f0 !important;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .dropdown-profile .btn-phoenix-secondary:hover {
+      background-color: #e2e8f0 !important;
+      color: #2c3e50 !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* 右侧内容区 */
+    .right-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .content-container {
+      flex: 1;
+      overflow-y: auto;
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 20px;
+      margin-top: 56px;
+      margin-left: 240px;
+      overflow-x: hidden;
+    }
+    #sidebar.expanded ~ .right-content .content-container {
+      margin-left: 240px;
+    }
+    .content-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    .content-container::-webkit-scrollbar-thumb {
+      background-color: #cbd5e0;
+      border-radius: 4px;
+    }
+    .content-container::-webkit-scrollbar-track {
+      background-color: #f7fafc;
+    }
+
+    /* 卡片样式 */
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+      border: 1px solid #f0f2f5;
+      overflow: hidden;
+      background-color: #ffffff;
+      transition: all 0.3s ease;
+      margin-bottom: 20px;
+    }
+    .card:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      transform: translateY(-2px);
+    }
+    .card-body {
+      padding: 24px;
+      color: #2d3748;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 20px;
+    }
+
+    /* 表单样式 */
+    .form-label {
+      font-weight: 500;
+      color: #4a5568;
+    }
+    .form-control {
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus {
+      border-color: #2c3e50;
+      box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+    }
+
+    /* 响应式优化 */
+    @media (max-width: 768px) {
+      .content-container {
+        padding: 16px;
+        margin-left: 0;
+      }
+      #sidebar {
+        display: none;
+      }
+      .card-body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main" id="top">
+    <div class="container-fluid px-0">
+      <!-- 侧边栏 - 固定显示 -->
+      <nav class="navbar navbar-light navbar-vertical navbar-vibrant navbar-expand-lg" id="sidebar">
+        <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
+          <div class="navbar-vertical-content scrollbar">
+            <ul class="navbar-nav flex-column" id="navbarVerticalNav">
+              <li class="nav-item"><a class="nav-link active" href="/myApp/index/">
+                  <div class="d-flex align-items-center"><span class="nav-link-icon"><span data-feather="cast"></span></span><span class="nav-link-text">主板</span></div>
+                </a></li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">数据管理</p>
+                <a class="nav-link dropdown-indicator" href="#screen" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="screen">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center">
+                        <span class="fas fa-caret-right fs-0"></span>
+                    </div>
+                      <span class="nav-link-icon">
+                          <span data-feather="layers"></span>
+                      </span>
+                      <span class="nav-link-text">数据可视化</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="screen">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/salaryChar" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">薪资分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/educationChar" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">经验学历分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/industryChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">行业分析</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/cityChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">城市分析</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#tables" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="tables">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="columns"></span></span><span class="nav-link-text">数据表格</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="tables">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/tableData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">工作职位数据</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#clowd" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="clowd">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="package"></span></span><span class="nav-link-text">数据词云图</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="clowd">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/wordCloud/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">词云图</span></div>
+                    </a></li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">用户管理</p>
+                <a class="nav-link dropdown-indicator" href="#formation" role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="formation">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="file-text"></span></span><span class="nav-link-text">信息管理</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent show" id="formation">
+                  <li class="nav-item"><a class="nav-link active" href="/myApp/userData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">个人信息</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/changePassword/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">修改密码</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#love" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="love">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="settings"></span></span><span class="nav-link-text">收藏管理</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="love">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/collectData/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">个人收藏</span></div>
+                    </a></li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <p class="navbar-vertical-label">数据预测</p>
+                <a class="nav-link dropdown-indicator" href="#advise" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="advise">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="hexagon"></span></span><span class="nav-link-text">职位推荐</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="advise">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/recommendPage/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">算法推荐职位</span></div>
+                    </a></li>
+                  <li class="nav-item"><a class="nav-link" href="/myApp/popularChar/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">热门职位分析</span></div>
+                    </a></li>
+                </ul>
+                <a class="nav-link dropdown-indicator" href="#presion" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="presion">
+                  <div class="d-flex align-items-center">
+                    <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="git-merge"></span></span><span class="nav-link-text">薪资预测</span>
+                  </div>
+                </a>
+                <ul class="nav collapse parent" id="presion">
+                  <li class="nav-item"><a class="nav-link" href="/myApp/predict/" data-bs-toggle="" aria-expanded="false">
+                      <div class="d-flex align-items-center"><span class="nav-link-text">薪资预测结果</span></div>
+                    </a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <!-- 顶部导航栏 -->
+      <nav class="navbar navbar-light navbar-top navbar-expand">
+        <div class="collapse navbar-collapse w-100">
+          <div class="flex-grow-1 d-flex align-items-center"></div>
+          <div class="d-flex align-items-center justify-content-center">
+            <h2 class="m-0">招聘数据可视化系统</h2>
+          </div>
+          <div class="flex-grow-1 d-flex justify-content-end">
+            <ul class="navbar-nav navbar-nav-icons flex-row">
+              <li class="nav-item dropdown">
+                <a class="nav-link lh-1 px-0" id="navbarDropdownUser" href="#" role="button" data-bs-toggle="dropdown">
+                  <div class="avatar avatar-l"><img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end py-0 dropdown-profile shadow border border-300" aria-labelledby="navbarDropdownUser">
+                  <div class="card bg-white position-relative border-0">
+                    <div class="card-body p-0 overflow-auto scrollbar">
+                      <div class="text-center pt-4 pb-3">
+                        <div class="avatar avatar-xl">
+                            <img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                        <h6 class="mt-2">{{ userInfo.username }}</h6>
+                      </div>
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/userData/"><span class="me-2 text-900" data-feather="user"></span>个人信息</a></li>
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/index/"><span class="me-2 text-900" data-feather="pie-chart"></span>可视化大屏</a></li>
+                      </ul>
+                    </div>
+                    <div class="card-footer p-0 border-top">
+                      <ul class="nav d-flex flex-column my-3">
+                        <li class="nav-item"><a class="nav-link px-3" href="/myApp/registry/"><span class="me-2 text-900" data-feather="user-plus"></span>添加账号</a></li>
+                      </ul>
+                      <hr>
+                      <div class="px-3"><a class="btn btn-phoenix-secondary d-flex flex-center w-100" href="/myApp/logout/"><span class="me-2" data-feather="log-out"></span>退出登录</a></div>
+                      <hr>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <!-- 主要内容区 -->
+      <div class="right-content">
+        <div class="content-container">
+          <div class="content pt-4">
+            <div class="row g-5">
+              <div class="col-12 col-xxl-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">个人信息</h5>
+                    <div class="row g-3">
+                      <div class="col-12">
+                        <div class="row mb-3">
+                          <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">ID:</label>
+                          <div class="col-sm-10">
+                            <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">{{ userInfo.id }}</label>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">用户名:</label>
+                          <div class="col-sm-10">
+                            <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">{{ userInfo.username }}</label>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">邮箱:</label>
+                          <div class="col-sm-10">
+                            <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">{{ userInfo.email }}</label>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">创建时间:</label>
+                          <div class="col-sm-10">
+                            <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">{{ userInfo.create_time }}</label>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">收藏总数:</label>
+                          <div class="col-sm-10">
+                            <label class="col-sm-2 col-form-label col-form-label-sm" for="colFormLabelSm">{{ favorite_count|default:"0" }}</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/static/js/phoenix.js"></script>
+  <script>
+    // 页面加载完成后显示内容
+    document.addEventListener('DOMContentLoaded', function() {
+      document.body.classList.add('dom-loaded');
+    });
+  </script>
+</body>
+</html>

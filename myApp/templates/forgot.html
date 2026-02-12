@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>忘记密码</title>
+  <link rel="shortcut icon" href="/static/picture/title.png">
+  <link href="/static/css/phoenix.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: url("/static/picture/background.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      border: none;
+    }
+    .forgot-title {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .forgot-text {
+      color: #FFFFFF;
+      opacity: 0.9;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .alert-error {
+      background-color: #f56c6c;
+      border-left: 4px solid #e74c3c;
+    }
+    .alert-success {
+      background-color: #4ade80;
+      border-left: 4px solid #22c55e;
+    }
+    .back-btn {
+      color: #6b7280;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .back-btn:hover {
+      color: #4f46e5;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main" id="top">
+    <div class="container-fluid px-0">
+      <div class="container">
+        <div class="row flex-center min-vh-100 py-5">
+          <div class="col-sm-10 col-md-8 col-lg-5 col-xl-5 col-xxl-4">
+            <div class="text-center mb-6">
+              <h4 class="forgot-title">忘记密码</h4>
+            </div>
+            <p class="text-sm text-gray-500 text-center">
+                  注意：如果你输入的邮箱已注册，系统将直接验证并跳转主页
+            </p>
+            <div class="card p-4">
+              {% if messages %}
+                {% for message in messages %}
+                  <div class="alert alert-{{ message.tags }} mb-4">
+                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+
+              <form class="d-flex flex-column sm:flex-row gap-2 mb-3" action="/myApp/forgot/" method="POST">
+                {% csrf_token %}
+                <input
+                    class="form-control flex-1"
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="请输入你的邮箱"
+                    required
+                >
+                <button class="btn btn-primary">
+                    验证邮箱
+                    <span class="fas fa-arrow-right ms-2"></span>
+                </button>
+              </form>
+
+              <div class="text-center">
+                  <a class="fs--1 fw-bold" href="/myApp/login/">返回登录页面</a>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/static/js/phoenix.js"></script>
+   <script>
+    // ✅ 核心：页面一加载，立即清空所有提示框
+    window.onload = function() {
+      const alertContainer = document.getElementById('alertContainer');
+      if (alertContainer) {
+        // 立即隐藏所有提示
+        alertContainer.style.opacity = '0';
+        // 0.5秒后彻底移除
+        setTimeout(() => {
+          alertContainer.innerHTML = '';
+        }, 500);
+      }
+
+      // 清空表单
+      document.querySelector('form').reset();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>热门职位分析</title>
+    <link rel="shortcut icon" href="/static/picture/title.png">
+    <link href="/static/css/phoenix.min.css" rel="stylesheet" id="style-default">
+    <!-- 引入Chart.js用于图表展示 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* 全局基础样式 - 统一主页风格 */
+        body {
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+            transition: opacity 0.5s ease-in-out;
+            background-color: #f5f7fa;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+        body.dom-loaded {
+            opacity: 1;
+        }
+
+        /* 布局结构 */
+        .global-layout {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* 顶部导航栏 - 统一主页风格 */
+        .navbar-top {
+            background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+            color: #ffffff !important;
+            height: 56px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1001;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin: 0;
+            padding: 0;
+        }
+        .navbar-top h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            color: #ffffff !important;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar-top .nav-link,
+        .navbar-top .dropdown-toggle {
+            color: rgba(255,255,255,0.9) !important;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .navbar-top .nav-link:hover,
+        .navbar-top .dropdown-toggle:hover {
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+        .navbar-top .dropdown-toggle::after {
+            border-top-color: rgba(255,255,255,0.9) !important;
+        }
+        .navbar-top .avatar img {
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .navbar-top .avatar img:hover {
+            border-color: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        /* 侧边栏 - 统一主页风格 */
+        #sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            bottom: 0;
+            width: 240px;
+            transform: translateX(0);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            background: linear-gradient(180deg, #2c3e50, #34495e);
+            overflow-y: auto;
+            box-shadow: 2px 0 15px rgba(0,0,0,0.12);
+            padding-bottom: 20px;
+            margin: 0;
+            padding-top: 0;
+        }
+        #sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        #sidebar::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+        #sidebar::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+        #sidebar .navbar-vertical-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.75rem;
+            margin: 20px 0 8px 20px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        #sidebar .nav-link {
+            color: rgba(255,255,255,0.85);
+            padding: 10px 20px;
+            margin: 0 8px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border: 0;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+        }
+        #sidebar .nav-link:hover,
+        #sidebar .nav-link.active {
+            background-color: rgba(255,255,255,0.15);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            transform: translateX(2px);
+        }
+        #sidebar .nav-link-text {
+            margin-left: 10px;
+            font-weight: 500;
+        }
+        #sidebar .dropdown-indicator-icon {
+            transition: transform 0.2s ease;
+        }
+        #sidebar .nav-link[aria-expanded="true"] .dropdown-indicator-icon {
+            transform: rotate(90deg);
+        }
+
+        /* 用户下拉菜单 - 统一主页风格 */
+        .dropdown-profile {
+            background-color: #ffffff !important;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: none !important;
+            overflow: hidden;
+        }
+        .dropdown-profile h6 {
+            color: #2d3748 !important;
+            font-weight: 600;
+        }
+        .dropdown-profile .nav-link {
+            color: #4a5568 !important;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            margin: 0 8px;
+        }
+        .dropdown-profile .nav-link:hover {
+            background-color: #f7fafc !important;
+            color: #2c3e50 !important;
+            transform: translateX(3px);
+        }
+        .dropdown-profile .btn-phoenix-secondary {
+            color: #2d3748 !important;
+            background-color: #f7fafc !important;
+            border-color: #e2e8f0 !important;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .dropdown-profile .btn-phoenix-secondary:hover {
+            background-color: #e2e8f0 !important;
+            color: #2c3e50 !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 右侧内容区 - 保留滚动 */
+        .right-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: calc(100% - 240px);
+            margin-left: 240px;
+        }
+        .content-container {
+            flex: 1;
+            padding: 20px;
+            margin-top: 56px;
+            overflow-y: auto; /* 保留滚动 */
+        }
+        .content-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .content-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e0;
+            border-radius: 4px;
+        }
+        .content-container::-webkit-scrollbar-track {
+            background-color: #f7fafc;
+        }
+
+        /* 卡片样式 - 美化升级 */
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border: 1px solid #f0f2f5;
+            overflow: hidden;
+            background-color: #ffffff;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .card-body {
+            padding: 24px;
+            color: #2d3748;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        /* 页面标题样式 - 美化 */
+        .page-header {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+        .page-subtitle {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        /* 统计卡片容器样式 - 美化 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 统计卡片样式 - 美化升级 */
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .stat-card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212529;
+            margin: 0;
+        }
+        .stat-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-city {
+            background-color: #e8f4f8;
+            color: #4299e1;
+        }
+        .icon-job {
+            background-color: #fdf2f8;
+            color: #9f7aea;
+        }
+
+        /* 图表容器样式 - 美化 */
+        .chart-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            height: 400px;
+        }
+
+        /* 数据列表样式 - 美化 */
+        .data-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        .data-item:last-child {
+            border-bottom: none;
+        }
+        .data-name {
+            font-weight: 500;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .data-count {
+            font-weight: 600;
+            color: #212529;
+            background-color: #f1f3f5;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 14px;
+        }
+
+        /* 进度条样式 - 美化 */
+        .progress-bar-container {
+            flex: 1;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 0 1rem;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .progress-city {
+            background-color: #4299e1;
+        }
+        .progress-job {
+            background-color: #9f7aea;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .right-content {
+                width: 100%;
+                margin-left: 0;
+            }
+            #sidebar {
+                display: none;
+            }
+            .content-container {
+                padding: 16px;
+            }
+            .chart-container {
+                height: 300px;
+            }
+            .data-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            .progress-bar-container {
+                width: 100%;
+                margin: 0.5rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="main" id="top">
+        <div class="container-fluid px-0">
+            <!-- 侧边栏 - 统一主页选中状态 -->
+            <nav class="navbar navbar-light navbar-vertical navbar-vibrant navbar-expand-lg" id="sidebar">
+                <div class="collapse navbar-collapse" id="navbarVerticalCollapse">
+                    <div class="navbar-vertical-content scrollbar">
+                        <ul class="navbar-nav flex-column" id="navbarVerticalNav">
+                            <li class="nav-item"><a class="nav-link" href="/myApp/index/">
+                                <div class="d-flex align-items-center"><span class="nav-link-icon"><span data-feather="cast"></span></span><span class="nav-link-text">主板</span></div>
+                            </a></li>
+                            <li class="nav-item">
+                                <p class="navbar-vertical-label">数据管理</p>
+                                <a class="nav-link dropdown-indicator" href="#screen" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="screen">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center">
+                                            <span class="fas fa-caret-right fs-0"></span>
+                                        </div>
+                                        <span class="nav-link-icon">
+                                            <span data-feather="layers"></span>
+                                        </span>
+                                        <span class="nav-link-text">数据可视化</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="screen">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/salaryChar" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">薪资分析</span></div>
+                                    </a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/educationChar" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">经验学历分析</span></div>
+                                    </a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/industryChar/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">行业分析</span></div>
+                                    </a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/cityChar/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">城市分析</span></div>
+                                    </a></li>
+                                </ul>
+                                <a class="nav-link dropdown-indicator" href="#tables" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="tables">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="columns"></span></span><span class="nav-link-text">数据表格</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="tables">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/tableData/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">工作职位数据</span></div>
+                                    </a></li>
+                                </ul>
+                                <a class="nav-link dropdown-indicator" href="#clowd" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="clowd">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="package"></span></span><span class="nav-link-text">数据词云图</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="clowd">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/wordCloud/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">词云图</span></div>
+                                    </a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <p class="navbar-vertical-label">用户管理</p>
+                                <a class="nav-link dropdown-indicator" href="#formation" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="formation">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="file-text"></span></span><span class="nav-link-text">信息管理</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="formation">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/userData/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">个人信息</span></div>
+                                    </a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/changePassword/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">修改密码</span></div>
+                                    </a></li>
+                                </ul>
+                                <a class="nav-link dropdown-indicator" href="#love" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="love">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="settings"></span></span><span class="nav-link-text">收藏管理</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="love">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/collectData/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">个人收藏</span></div>
+                                    </a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <p class="navbar-vertical-label">数据预测</p>
+                                <a class="nav-link dropdown-indicator" href="#advise" role="button" data-bs-toggle="collapse" aria-expanded="true" aria-controls="advise">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="hexagon"></span></span><span class="nav-link-text">职位推荐</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent show" id="advise">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/recommendPage/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">算法推荐职位</span></div>
+                                    </a></li>
+                                    <li class="nav-item"><a class="nav-link active" href="/myApp/popularChar/" data-bs-toggle="" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">热门职位分析</span></div>
+                                    </a></li>
+                                </ul>
+                                <a class="nav-link dropdown-indicator" href="#presion" role="button" data-bs-toggle="collapse" aria-expanded="false" aria-controls="presion">
+                                    <div class="d-flex align-items-center">
+                                        <div class="dropdown-indicator-icon d-flex flex-center"><span class="fas fa-caret-right fs-0"></span></div><span class="nav-link-icon"><span data-feather="git-merge"></span></span><span class="nav-link-text">薪资预测</span>
+                                    </div>
+                                </a>
+                                <ul class="nav collapse parent" id="presion">
+                                    <li class="nav-item"><a class="nav-link" href="/myApp/predict/" data-bs-toggle="collapse" aria-expanded="false">
+                                        <div class="d-flex align-items-center"><span class="nav-link-text">薪资预测结果</span></div>
+                                    </a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 顶部导航栏 - 统一主页风格 -->
+            <nav class="navbar navbar-light navbar-top navbar-expand">
+                <div class="collapse navbar-collapse w-100">
+                    <div class="flex-grow-1 d-flex align-items-center"></div>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <h2 class="m-0">招聘数据可视化系统</h2>
+                    </div>
+                    <div class="flex-grow-1 d-flex justify-content-end">
+                        <ul class="navbar-nav navbar-nav-icons flex-row">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link lh-1 px-0" id="navbarDropdownUser" href="#" role="button" data-bs-toggle="dropdown">
+                                    <div class="avatar avatar-l"><img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end py-0 dropdown-profile shadow border border-300" aria-labelledby="navbarDropdownUser">
+                                    <div class="card bg-white position-relative border-0">
+                                        <div class="card-body p-0 overflow-auto scrollbar">
+                                            <div class="text-center pt-4 pb-3">
+                                                <div class="avatar avatar-xl">
+                                                    <img class="rounded-circle" src="/static/picture/title.png" alt=""></div>
+                                                <h6 class="mt-2">{{ userInfo.username }}</h6>
+                                            </div>
+                                            <ul class="nav d-flex flex-column my-3">
+                                                <li class="nav-item"><a class="nav-link px-3" href="/myApp/userData/"><span class="me-2 text-900" data-feather="user"></span>个人信息</a></li>
+                                                <li class="nav-item"><a class="nav-link px-3" href="/myApp/index/"><span class="me-2 text-900" data-feather="pie-chart"></span>可视化大屏</a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="card-footer p-0 border-top">
+                                            <ul class="nav d-flex flex-column my-3">
+                                                <li class="nav-item"><a class="nav-link px-3" href="/myApp/registry/"><span class="me-2 text-900" data-feather="user-plus"></span>添加账号</a></li>
+                                            </ul>
+                                            <hr>
+                                            <div class="px-3"><a class="btn btn-phoenix-secondary d-flex flex-center w-100" href="/myApp/logout/"><span class="me-2" data-feather="log-out"></span>退出登录</a></div>
+                                            <hr>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 右侧内容区 - 保留滚动 -->
+            <div class="right-content">
+                <div class="content-container">
+                    <div class="content pt-4">
+                        <div class="pb-5 px-4">
+                            <div class="page-header">
+                                <h1 class="page-title">热门职位分析</h1>
+                                <p class="page-subtitle">基于招聘数据的热门城市和职位统计分析</p>
+                            </div>
+
+                            <!-- 统计卡片容器 -->
+                            <div class="stats-container">
+                                <!-- 城市统计卡片 -->
+                                <div class="card stat-card">
+                                    <div class="stat-card-header">
+                                        <h2 class="stat-card-title">就业热门城市</h2>
+                                        <div class="stat-card-icon icon-city">
+                                            <i class="fas fa-city"></i>
+                                        </div>
+                                    </div>
+                                    <ul class="data-list" id="cityList">
+                                        {% for city in city_counts %}
+                                        <li class="data-item">
+                                            <span class="data-name">
+                                                <i class="fas fa-map-marker-alt text-primary"></i>
+                                                {{ city.name }}
+                                            </span>
+                                            <div class="progress-bar-container">
+                                                <div class="progress-bar progress-city" style="width: {% widthratio city.count city_counts.0.count 100 %}%"></div>
+                                            </div>
+                                            <span class="data-count">{{ city.count }} 个职位</span>
+                                        </li>
+                                        {% empty %}
+                                        <li class="data-item text-muted">暂无城市数据</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+
+                                <!-- 职位统计卡片 -->
+                                <div class="card stat-card">
+                                    <div class="stat-card-header">
+                                        <h2 class="stat-card-title">热门职位</h2>
+                                        <div class="stat-card-icon icon-job">
+                                            <i class="fas fa-briefcase"></i>
+                                        </div>
+                                    </div>
+                                    <ul class="data-list" id="jobList">
+                                        {% for job in job_counts %}
+                                        <li class="data-item">
+                                            <span class="data-name">
+                                                <i class="fas fa-briefcase text-purple"></i>
+                                                {{ job.name }}
+                                            </span>
+                                            <div class="progress-bar-container">
+                                                <div class="progress-bar progress-job" style="width: {% widthratio job.count job_counts.0.count 100 %}%"></div>
+                                            </div>
+                                            <span class="data-count">{{ job.count }} 个职位</span>
+                                        </li>
+                                        {% empty %}
+                                        <li class="data-item text-muted">暂无职位数据</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- 图表展示区域 -->
+                            <div class="chart-container">
+                                <canvas id="popularChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/phoenix.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <script>
+        // 页面加载完成后初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从DOM中提取数据
+            const cityData = [];
+            const cityCounts = [];
+            const jobData = [];
+            const jobCounts = [];
+
+            // 提取城市数据
+            {% for city in city_counts %}
+            cityData.push("{{ city.name }}");
+            cityCounts.push({{ city.count }});
+            {% endfor %}
+
+            // 提取职位数据
+            {% for job in job_counts %}
+            jobData.push("{{ job.name }}");
+            jobCounts.push({{ job.count }});
+            {% endfor %}
+
+            // 创建图表
+            const ctx = document.getElementById('popularChart').getContext('2d');
+            const popularChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: cityData.length > 0 ? cityData : jobData,
+                    datasets: [
+                        {
+                            label: '热门城市职位数量',
+                            data: cityCounts,
+                            backgroundColor: 'rgba(66, 153, 225, 0.7)',
+                            borderColor: 'rgba(66, 153, 225, 1)',
+                            borderWidth: 1,
+                            order: 2
+                        },
+                        {
+                            label: '热门职位数量',
+                            data: jobCounts,
+                            backgroundColor: 'rgba(159, 122, 234, 0.7)',
+                            borderColor: 'rgba(159, 122, 234, 1)',
+                            borderWidth: 1,
+                            type: 'line',
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: '热门城市与职位分布对比',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '职位数量'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: cityData.length > 0 ? '城市' : '职位名称'
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+
+            // 页面淡入效果
+            document.body.classList.add('dom-loaded');
+        });
+    </script>
+</body>
+</html>

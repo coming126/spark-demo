@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户注册页面</title>
+  <link rel="shortcut icon" href="/static/picture/title.png">
+  <link href="/static/css/phoenix.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: url("/static/picture/background.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      border: none;
+    }
+    .register-title {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .alert-error {
+      background-color: #f56c6c;
+      border-left: 4px solid #e74c3c;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main" id="top">
+    <div class="container-fluid px-0">
+      <div class="container">
+        <div class="row flex-center min-vh-100 py-5">
+          <div class="col-sm-10 col-md-8 col-lg-5 col-xl-5 col-xxl-3">
+            <div class="text-center mb-7">
+              <h3 class="register-title">用户注册</h3>
+            </div>
+
+            <div class="card p-4">
+              <form class="my-2" action="/myApp/registry/" method="POST">
+                {% csrf_token %}
+
+                {% if messages %}
+                  {% for message in messages %}
+                    <div class="alert alert-error mb-4">
+                      <i class="fas fa-exclamation-circle mr-2"></i> {{ message }}
+                    </div>
+                  {% endfor %}
+                {% endif %}
+
+                <div class="mb-3 text-start">
+                  <label class="form-label" for="username">用户名</label>
+                  <input class="form-control" id="username" name="username" placeholder="请输入用户名">
+                </div>
+
+                <div class="mb-3 text-start">
+                  <label class="form-label" for="email">邮箱</label>
+                  <input class="form-control" id="email" name="email" type="email" placeholder="name@example.com">
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label" for="password">密码</label>
+                    <input class="form-control" id="password" name="password" type="password" placeholder="请输入密码">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="ckpassword">确认密码</label>
+                    <input class="form-control" id="ckpassword" name="ckpassword" type="password" placeholder="确认密码">
+                  </div>
+                </div>
+
+                <div class="form-check mb-3">
+                  <input class="form-check-input" id="termsService" type="checkbox" checked>
+                  <label class="form-check-label" for="termsService">我接受条款和隐私政策</label>
+                </div>
+
+                <button class="btn btn-primary w-100 mb-3" type="submit">注册</button>
+                <div class="text-center">
+                  <a class="fs--1 fw-bold" href="/myApp/login/">登录现有账号</a>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/static/js/phoenix.js"></script>
+   <script>
+    // ✅ 核心：页面一加载，立即清空所有提示框
+    window.onload = function() {
+      const alertContainer = document.getElementById('alertContainer');
+      if (alertContainer) {
+        // 立即隐藏所有提示
+        alertContainer.style.opacity = '0';
+        // 0.5秒后彻底移除
+        setTimeout(() => {
+          alertContainer.innerHTML = '';
+        }, 500);
+      }
+
+      // 清空表单
+      document.querySelector('form').reset();
+    }
+  </script>
+</body>
+</html>

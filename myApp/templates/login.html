@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-US" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户登录页面</title>
+  <link rel="shortcut icon" href="/static/picture/title.png">
+  <link href="/static/css/phoenix.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background: url("/static/picture/background.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      border: none;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .alert-error {
+      background-color: #f56c6c;
+      border-left: 4px solid #e74c3c;
+    }
+    .login-title {
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    /* 输入框容器 */
+    .form-icon-container {
+      position: relative;
+      width: 100%;
+    }
+    /* 输入框样式（强制统一） */
+    .form-control.form-icon-input {
+      width: 100% !important;
+      padding-left: 40px !important;
+      padding-right: 40px !important;
+      box-sizing: border-box !important;
+      height: 40px !important; /* 固定高度 */
+      line-height: 40px !important; /* 行高与高度一致 */
+    }
+    /* 左侧图标（精确居中） */
+    .form-icon {
+      position: absolute;
+      left: 12px;
+      top: 12px; /* 固定top值，与输入框高度匹配 */
+      pointer-events: none;
+      z-index: 1;
+      font-size: 16px !important;
+    }
+    /* 密码按钮（样式统一） */
+    #togglePassword {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 40px !important; /* 与输入框同高 */
+      border: 1px solid #ced4da !important;
+      border-left: none !important;
+      border-radius: 0 0.375rem 0.375rem 0 !important;
+      background-color: #fff !important;
+      padding: 0 12px !important;
+      z-index: 1;
+      color: #6c757d !important;
+      display: flex;
+      align-items: center; /* 图标垂直居中 */
+    }
+    #togglePassword:hover {
+      background-color: #f8f9fa !important;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main" id="top">
+    <div class="container-fluid px-0">
+      <div class="container">
+        <div class="row flex-center min-vh-100 py-5">
+          <div class="col-sm-10 col-md-8 col-lg-5 col-xl-5 col-xxl-3">
+            <div class="text-center mb-7">
+              <h3 class="login-title">用户登录</h3>
+            </div>
+
+            <!-- 登录表单 -->
+            <div class="card p-4">
+              <form class="my-2" action="/myApp/login/" method="POST">
+                {% csrf_token %}
+
+                {% if messages %}
+                  {% for message in messages %}
+                    <div class="alert alert-error mb-4">
+                      <i class="fas fa-exclamation-circle me-2"></i> {{ message }}
+                    </div>
+                  {% endfor %}
+                {% endif %}
+
+                <!-- 用户名输入框 -->
+                <div class="mb-3 text-start">
+                  <label class="form-label" for="username">用户名</label>
+                  <div class="form-icon-container">
+                    <input class="form-control form-icon-input" id="username" name="username" type="text" placeholder="请输入用户名">
+                    <span class="fas fa-user text-900 fs--1 form-icon"></span>
+                  </div>
+                </div>
+
+                <!-- 密码输入框 -->
+                <div class="mb-3 text-start">
+                  <label class="form-label" for="password">密码</label>
+                  <div class="form-icon-container">
+                    <input class="form-control form-icon-input" id="password" name="password" type="password" placeholder="请输入密码">
+                    <button type="button" id="togglePassword" class="btn">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
+                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                        <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                      </svg>
+                    </button>
+                    <span class="fas fa-lock text-900 fs--1 form-icon"></span>
+                  </div>
+                </div>
+
+                <div class="row flex-between-center mb-4">
+                  <div class="col-auto">
+                    <div class="form-check mb-0">
+                      <input class="form-check-input" id="basic-checkbox" type="checkbox" checked>
+                      <label class="form-check-label mb-0" for="basic-checkbox">记住密码</label>
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a class="fs--1 fw-semi-bold" href="/myApp/forgot/">忘记密码?</a>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary w-100 mb-3" type="submit">登录</button>
+                <div class="text-center">
+                  <a class="fs--1 fw-bold" href="/myApp/registry/">注册用户</a>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/phoenix.js"></script>
+  <script>
+    window.onload = function() {
+      const alerts = document.querySelectorAll('.alert');
+      alerts.forEach(alert => {
+        setTimeout(() => {
+          alert.style.opacity = '0';
+          alert.style.transition = 'opacity 0.5s ease';
+          setTimeout(() => alert.remove(), 500);
+        }, 3000);
+      });
+    }
+
+    // 显示/隐藏密码
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+
+    togglePassword.addEventListener('click', function () {
+      const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+      password.setAttribute('type', type);
+      this.innerHTML = type === 'password'
+        ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/></svg>`
+        : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye-slash" viewBox="0 0 16 16"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/><path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7.029 7.029 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.72 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12-.708.708z"/></svg>`;
+    });
+  </script>
+</body>
+</html>
