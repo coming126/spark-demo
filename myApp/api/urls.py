@@ -24,6 +24,8 @@ urlpatterns = [
     path('add-history/', views.add_history_api, name='api_add_history'),
     path('collect-data/', views.collect_data_api, name='api_collect_data'),
     path('del-history/', views.del_history_api, name='api_del_history'),
+    path('record-interest/', views.record_interest_api, name='api_record_interest'),
+    path('user-interest/', views.user_interest_api, name='api_user_interest'),
 
     # 个人中心/推荐/预测
     path('user-data/', views.user_data_api, name='api_user_data'),

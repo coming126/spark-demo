@@ -92,7 +92,6 @@ def changePwd(username, newpassword, ckpassword):
     except User.DoesNotExist:
         return '用户名不存在'
 
-
 def hybrid_recommend(userInfo, content_weight=0.6, cf_weight=0.4, top_n=30):
     user_history = getUserHistory(userInfo)
     job_id_list = [job[13] for job in user_history] if user_history else []
@@ -180,3 +179,66 @@ def hybrid_recommend(userInfo, content_weight=0.6, cf_weight=0.4, top_n=30):
             recommendList.append(list(result[0]))
 
     return recommendList
+
+def calculate_interest_score(avg_duration, view_count, last_duration):
+    """
+    计算兴趣评分（0-100分）
+    规则：
+    - 平均停留时长得分：30秒 = 60分，封顶60分
+    - 浏览次数得分：每次5分，4次封顶20分
+    - 最近停留时长得分：20秒 = 20分，封顶20分
+    """
+    duration_score = min(int(avg_duration * 2), 60)
+    view_score = min(view_count * 5, 20)
+    recent_score = min(last_duration, 20)
+
+    return duration_score + view_score + recent_score
+
+def update_interest_stats(interest, duration, job_title=None, company=None, city=None):
+    """
+    更新兴趣对象的统计数据
+    返回更新后的interest对象
+    """
+    # 首次记录
+    if interest.view_count == 0:
+        interest.view_count = 1
+        interest.total_duration = duration
+        interest.avg_duration = duration
+        interest.last_duration = duration
+    else:
+        # 更新统计数据
+        interest.view_count += 1
+        interest.total_duration += duration
+        interest.avg_duration = interest.total_duration / interest.view_count
+        interest.last_duration = duration
+
+    # 更新职位信息
+    if job_title:
+        interest.job_title = job_title
+    if company:
+        interest.company = company
+    if city:
+        interest.city = city
+
+    # 重新计算兴趣评分
+    interest.interest_score = calculate_interest_score(
+        interest.avg_duration,
+        interest.view_count,
+        interest.last_duration
+    )
+
+    interest.save()
+    return interest
+
+def get_interest_level(score):
+    """根据评分获取兴趣等级"""
+    if score >= 80:
+        return '非常感兴趣'
+    elif score >= 60:
+        return '比较感兴趣'
+    elif score >= 40:
+        return '一般感兴趣'
+    elif score >= 20:
+        return '不太感兴趣'
+    else:
+        return '不感兴趣'

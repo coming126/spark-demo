@@ -2,12 +2,13 @@ import json
 import random
 import uuid
 from datetime import timedelta
-
+from django.db.models import Count, Sum, Avg
 from django.utils import timezone
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from utils.getChartData import *
 from predict.goPredict import *
+from myApp.models import *
 
 # ======================== 注册 ========================
 @csrf_exempt
@@ -275,6 +276,7 @@ def check_auth_api(request):
     return JsonResponse({'error': '只支持GET请求'}, status=405)
 
 # ======================== 首页数据 ========================
+
 def index_api(request):
     """获取首页图表数据API"""
     if request.method == 'GET':
@@ -789,12 +791,202 @@ def user_data_api(request):
                 'userInfo': {
                     'id': user.id,
                     'username': user.username,
-                    'email': user.email
+                    'email': user.email,
+                    'create_time':user.create_time,
                 },
                 'data': {
                     'favorite_count': favorite_count or 0
                 }
             })
+        except Exception as e:
+            return JsonResponse({'error': f'服务器错误: {str(e)}'}, status=500)
+
+    return JsonResponse({'error': '只支持GET请求'}, status=405)
+
+# ======================== 兴趣评分 ========================
+@csrf_exempt
+def record_interest_api(request):
+    """记录用户兴趣API - 记录职位停留时间和兴趣度"""
+    if request.method == 'POST':
+        try:
+            # Token验证
+            token = request.headers.get('Authorization')
+            if not token:
+                return JsonResponse({'error': '请先登录'}, status=401)
+
+            now = timezone.now()
+            try:
+                user = User.objects.get(token=token)
+                if not user.token_expire_time or user.token_expire_time <= now:
+                    user.token = None
+                    user.token_expire_time = None
+                    user.save()
+                    return JsonResponse({'error': '登录已过期，请重新登录'}, status=401)
+            except User.DoesNotExist:
+                return JsonResponse({'error': '请先登录'}, status=401)
+
+            # 解析请求数据
+            try:
+                data = json.loads(request.body)
+            except:
+                data = request.POST
+
+            # 获取职位信息
+            job_id = data.get('job_id')
+            job_title = data.get('job_title')
+            company = data.get('company', '')
+            city = data.get('city', '')
+            duration = int(data.get('duration', 0))
+
+            if not job_id or not job_title:
+                return JsonResponse({'error': '职位ID和职位名称不能为空'}, status=400)
+
+            if duration <= 0:
+                return JsonResponse({'error': '停留时长必须大于0'}, status=400)
+
+            # 获取或创建兴趣记录
+            interest, created = UserInterest.objects.get_or_create(
+                user=user,
+                job_id=job_id,
+                defaults={
+                    'job_title': job_title,
+                    'company': company,
+                    'city': city,
+                    'view_count': 0,
+                    'total_duration': 0,
+                    'avg_duration': 0,
+                    'last_duration': 0,
+                    'interest_score': 0
+                }
+            )
+
+            # 使用封装的函数更新统计数据
+            interest = update_interest_stats(
+                interest,
+                duration,
+                job_title,
+                company,
+                city
+            )
+
+            # 获取兴趣等级
+            interest_level = get_interest_level(interest.interest_score)
+
+            return JsonResponse({
+                'success': True,
+                'message': '记录成功',
+                'data': {
+                    'interest_score': interest.interest_score,
+                    'interest_level': interest_level,
+                    'view_count': interest.view_count,
+                    'avg_duration': round(interest.avg_duration, 1)
+                }
+            })
+
+        except Exception as e:
+            return JsonResponse({'error': f'服务器错误: {str(e)}'}, status=500)
+
+    return JsonResponse({'error': '只支持POST请求'}, status=405)
+
+# ======================== 用户兴趣 ========================
+def user_interest_api(request):
+    """获取用户兴趣分析API"""
+    if request.method == 'GET':
+        try:
+            # Token验证
+            token = request.headers.get('Authorization')
+            if not token:
+                return JsonResponse({'error': '请先登录'}, status=401)
+
+            now = timezone.now()
+            try:
+                user = User.objects.get(token=token)
+                if not user.token_expire_time or user.token_expire_time <= now:
+                    return JsonResponse({'error': '登录已过期，请重新登录'}, status=401)
+            except User.DoesNotExist:
+                return JsonResponse({'error': '请先登录'}, status=401)
+
+            # 1. 总体统计
+            total_stats = UserInterest.objects.filter(user=user).aggregate(
+                total_jobs=Count('id'),
+                total_views=Sum('view_count'),
+                avg_interest=Avg('interest_score'),
+                total_time=Sum('total_duration')
+            )
+
+            # 2. 兴趣最高的职位（前10个）
+            top_interests = UserInterest.objects.filter(
+                user=user
+            ).order_by('-interest_score')[:10].values(
+                'job_title', 'company', 'city', 'view_count',
+                'avg_duration', 'interest_score', 'last_view_time'
+            )
+
+            # 为每个职位添加兴趣等级
+            top_list = []
+            for item in top_interests:
+                item['interest_level'] = get_interest_level(item['interest_score'])
+                top_list.append(item)
+
+            # 3. 城市偏好
+            city_preference = UserInterest.objects.filter(
+                user=user,
+                city__isnull=False
+            ).exclude(
+                city=''
+            ).values('city').annotate(
+                avg_interest=Avg('interest_score'),
+                job_count=Count('id'),
+                total_views=Sum('view_count')
+            ).order_by('-avg_interest')[:5]
+
+            # 4. 公司偏好
+            company_preference = UserInterest.objects.filter(
+                user=user,
+                company__isnull=False
+            ).exclude(
+                company=''
+            ).values('company').annotate(
+                avg_interest=Avg('interest_score'),
+                job_count=Count('id'),
+                total_views=Sum('view_count')
+            ).order_by('-avg_interest')[:5]
+
+            # 5. 收藏数量
+            favorite_count = History.objects.filter(user=user).count()
+
+            return JsonResponse({
+                'success': True,
+                'data': {
+                    'summary': {
+                        'total_jobs': total_stats['total_jobs'] or 0,
+                        'total_views': total_stats['total_views'] or 0,
+                        'avg_interest': round(total_stats['avg_interest'] or 0, 1),
+                        'total_time': total_stats['total_time'] or 0,
+                        'favorite_count': favorite_count
+                    },
+                    'top_interests': top_list,
+                    'city_preference': [
+                        {
+                            'city': item['city'],
+                            'avg_interest': round(item['avg_interest'], 1),
+                            'job_count': item['job_count'],
+                            'total_views': item['total_views']
+                        }
+                        for item in city_preference
+                    ],
+                    'company_preference': [
+                        {
+                            'company': item['company'],
+                            'avg_interest': round(item['avg_interest'], 1),
+                            'job_count': item['job_count'],
+                            'total_views': item['total_views']
+                        }
+                        for item in company_preference
+                    ]
+                }
+            })
+
         except Exception as e:
             return JsonResponse({'error': f'服务器错误: {str(e)}'}, status=500)
 
